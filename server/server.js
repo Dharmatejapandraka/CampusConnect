@@ -1,58 +1,76 @@
-
 const express = require("express");
-const cors = require("cors");
 const dotenv = require("dotenv");
-
-const connectDB = require("./config/db");
-const { startReminderScheduler } = require("./services/reminderScheduler");
 
 dotenv.config();
 
+const mongoose = require("mongoose");
+const { createCors } = require("./config/cors");
+const connectDB = require("./config/db");
+
+const {
+    startReminderScheduler
+} = require("./services/reminderScheduler");
+
 const app = express();
 
-// Allowed frontend origins
-const allowedOrigins = [
-    "http://localhost:5173",
-    process.env.CLIENT_URL
-].filter(Boolean);
+// CORS configuration
+app.use(createCors());
 
 // Middleware
-app.use(
-    cors({
-        origin: (origin, callback) => {
-            // Allow requests without an Origin header (health checks, etc.)
-            if (!origin || allowedOrigins.includes(origin)) {
-                return callback(null, true);
-            }
-
-            return callback(new Error("Not allowed by CORS"));
-        },
-        credentials: true
-    })
-);
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Health check
 app.get("/", (req, res) => {
-    res.status(200).json({
-        success: true,
+    const connected = mongoose.connection.readyState === 1;
+
+    res.status(connected ? 200 : 503).json({
+        success: connected,
         message: "Welcome to CampusConnect API",
         status: "Server is running",
-        database: "Connected"
+        database: connected
+            ? "Connected"
+            : "Not connected"
     });
 });
 
 // API Routes
 app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/resources", require("./routes/resourceRoutes"));
-app.use("/api/opportunities", require("./routes/opportunityRoutes"));
-app.use("/api/applications", require("./routes/applicationRoutes"));
-app.use("/api/dashboard", require("./routes/dashboardRoutes"));
-app.use("/api/projects", require("./routes/projectRoutes"));
-app.use("/api/notifications", require("./routes/notificationRoutes"));
-app.use("/api/study-plans", require("./routes/studyPlanRoutes"));
+
+app.use(
+    "/api/resources",
+    require("./routes/resourceRoutes")
+);
+
+app.use(
+    "/api/opportunities",
+    require("./routes/opportunityRoutes")
+);
+
+app.use(
+    "/api/applications",
+    require("./routes/applicationRoutes")
+);
+
+app.use(
+    "/api/dashboard",
+    require("./routes/dashboardRoutes")
+);
+
+app.use(
+    "/api/projects",
+    require("./routes/projectRoutes")
+);
+
+app.use(
+    "/api/notifications",
+    require("./routes/notificationRoutes")
+);
+
+app.use(
+    "/api/study-plans",
+    require("./routes/studyPlanRoutes")
+);
 
 // Handle unknown routes
 app.use((req, res) => {
@@ -62,19 +80,34 @@ app.use((req, res) => {
     });
 });
 
+// CORS error handler
+app.use((error, req, res, next) => {
+    if (error.code !== "CORS_ORIGIN_DENIED") {
+        return next(error);
+    }
+
+    console.warn("CORS rejected origin:", req.get("Origin"));
+
+    return res.status(403).json({
+        success: false,
+        message: error.message
+    });
+});
+
 // Start application
 const startServer = async () => {
     try {
-        await connectDB();
-        startReminderScheduler();
-
         if (!process.env.JWT_SECRET) {
             throw new Error("JWT_SECRET is missing in .env");
         }
 
+        await connectDB();
+
+        startReminderScheduler();
+
         const PORT = process.env.PORT || 5000;
 
-        app.listen(PORT, () => {
+        app.listen(PORT, "0.0.0.0", () => {
             console.log("----------------------------------");
             console.log("CampusConnect Backend Started");
             console.log(`Server listening on port ${PORT}`);
@@ -91,4 +124,8 @@ const startServer = async () => {
     }
 };
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = app;

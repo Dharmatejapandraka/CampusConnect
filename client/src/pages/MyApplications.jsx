@@ -13,7 +13,9 @@ import {
   Hourglass
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/applications";
+import { API_BASE_URL } from "../services/api";
+
+const API_URL = `${API_BASE_URL}/applications`;
 
 const statusStyles = {
   Pending: {
@@ -341,3 +343,4 @@ export default function MyApplications() {
     </div>
   );
 }
+  

@@ -17,8 +17,10 @@ import {
   ChevronDown
 } from "lucide-react";
 
-const OPPORTUNITIES_API = "http://localhost:5000/api/opportunities";
-const APPLICATIONS_API = "http://localhost:5000/api/applications";
+import { API_BASE_URL } from "../services/api";
+
+const OPPORTUNITIES_API = `${API_BASE_URL}/opportunities`;
+const APPLICATIONS_API = `${API_BASE_URL}/applications`;
 
 const statuses = ["Pending", "Shortlisted", "Rejected", "Selected"];
 

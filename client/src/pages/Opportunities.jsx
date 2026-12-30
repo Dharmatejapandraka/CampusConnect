@@ -23,7 +23,9 @@ import {
   Trash2
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/opportunities";
+import { API_BASE_URL } from "../services/api";
+
+const API_URL = `${API_BASE_URL}/opportunities`;
 
 const categories = [
   "All Categories",
@@ -396,7 +398,7 @@ const [applicationSuccess, setApplicationSuccess] = useState("");
       formData.append("opportunityId", selectedOpportunity._id);
       formData.append("coverLetter", applicationCoverLetter);
 
-      const response = await fetch("http://localhost:5000/api/applications", {
+      const response = await fetch(`${API_BASE_URL}/applications`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`
