@@ -10,10 +10,23 @@ dotenv.config();
 
 const app = express();
 
+// Allowed frontend origins
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.CLIENT_URL
+].filter(Boolean);
+
 // Middleware
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin: (origin, callback) => {
+            // Allow requests without an Origin header (health checks, etc.)
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(new Error("Not allowed by CORS"));
+        },
         credentials: true
     })
 );
@@ -41,7 +54,6 @@ app.use("/api/projects", require("./routes/projectRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/api/study-plans", require("./routes/studyPlanRoutes"));
 
-
 // Handle unknown routes
 app.use((req, res) => {
     res.status(404).json({
@@ -65,12 +77,11 @@ const startServer = async () => {
         app.listen(PORT, () => {
             console.log("----------------------------------");
             console.log("CampusConnect Backend Started");
-            console.log(`Server: http://localhost:${PORT}`);
+            console.log(`Server listening on port ${PORT}`);
             console.log("MongoDB: Connected");
             console.log("Authentication API: Ready");
             console.log("Resources API: Ready");
             console.log("Opportunities API: Ready");
-            
             console.log("----------------------------------");
         });
 
