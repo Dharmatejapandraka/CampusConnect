@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+client/dist/
+server/dist/
+
+# Private resume uploads
+server/private_uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and OS
+.vscode/
+.DS_Store
+Thumbs.db
+# Personal and test documents
+*.pdf
