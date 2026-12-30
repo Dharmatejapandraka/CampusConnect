@@ -25,3 +25,4 @@ npm-debug.log*
 Thumbs.db
 # Personal and test documents
 *.pdf
+server/testEmail.js
